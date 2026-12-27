@@ -1,0 +1,971 @@
+{
+  "version": 1,
+  "geprueft_mit": {
+    "xml": "KoSIT-Validator 1.6.3, XRechnung-Konfiguration 3.0.2 vom 2026-08-31",
+    "pdf": "Mustang 2.27.0"
+  },
+  "faelle": [
+    {
+      "id": "a01-und-zeichen",
+      "titel": "Unmaskiertes &-Zeichen im Firmennamen",
+      "title_en": "Unescaped ampersand in a company name",
+      "gruppe": "Datei ist kaputt",
+      "format": "xml",
+      "syntax": "ubl",
+      "pruefer_akzeptiert": false,
+      "meldungen": [
+        "XML"
+      ],
+      "was": "Im Namen steht `Muster & Söhne` statt `Muster &amp; Söhne`.",
+      "warum": "Damit ist die Datei kein gültiges XML mehr. Kein Programm kann sie lesen, nicht einmal zum Anzeigen.",
+      "loesung": "XML nie per Textbaustein zusammensetzen, sondern mit einer XML-Bibliothek schreiben. Sie maskiert `&`, `<` und `>` selbst.",
+      "dateien": {
+        "kaputt": "faelle/a01-und-zeichen/kaputt.xml",
+        "korrigiert": "faelle/a01-und-zeichen/korrigiert.xml"
+      }
+    },
+    {
+      "id": "a02-falsche-kodierung",
+      "titel": "Umlaute in Latin-1, obwohl UTF-8 angegeben ist",
+      "title_en": "Latin-1 bytes in a file declared as UTF-8",
+      "gruppe": "Datei ist kaputt",
+      "format": "xml",
+      "syntax": "ubl",
+      "pruefer_akzeptiert": false,
+      "meldungen": [
+        "XML"
+      ],
+      "was": "Der Kopf sagt UTF-8, die Umlaute sind aber als ISO-8859-1 gespeichert.",
+      "warum": "Strenge Programme brechen beim ersten Umlaut ab, nachsichtige zeigen `M�ller`.",
+      "loesung": "Die Datei wirklich als UTF-8 speichern. Der Text `encoding=\"UTF-8\"` ändert die Bytes nicht.",
+      "dateien": {
+        "kaputt": "faelle/a02-falsche-kodierung/kaputt.xml",
+        "korrigiert": "faelle/a02-falsche-kodierung/korrigiert.xml"
+      }
+    },
+    {
+      "id": "a03-abgeschnitten",
+      "titel": "Datei bricht mitten im Text ab",
+      "title_en": "Truncated file",
+      "gruppe": "Datei ist kaputt",
+      "format": "xml",
+      "syntax": "ubl",
+      "pruefer_akzeptiert": false,
+      "meldungen": [
+        "XML"
+      ],
+      "was": "Die letzten Zeilen fehlen, zum Beispiel nach einem abgebrochenen Download.",
+      "warum": "Ohne das schließende Element ist das XML unvollständig und unlesbar.",
+      "loesung": "Datei neu anfordern oder neu erzeugen. Fehlende Teile nie von Hand ergänzen.",
+      "dateien": {
+        "kaputt": "faelle/a03-abgeschnitten/kaputt.xml",
+        "korrigiert": "faelle/a03-abgeschnitten/korrigiert.xml"
+      }
+    },
+    {
+      "id": "a04-komma-statt-punkt",
+      "titel": "Betrag mit deutschem Komma",
+      "title_en": "Decimal comma instead of a decimal point",
+      "gruppe": "Datei ist kaputt",
+      "format": "xml",
+      "syntax": "ubl",
+      "pruefer_akzeptiert": false,
+      "meldungen": [
+        "XSD"
+      ],
+      "was": "Der Zahlbetrag steht als `1190,00` in der Datei.",
+      "warum": "XML-Zahlen brauchen einen Punkt. Der Betrag ist damit gar keine Zahl.",
+      "loesung": "Beträge unabhängig von der Spracheinstellung mit Punkt und ohne Tausendertrennzeichen schreiben: `1190.00`.",
+      "dateien": {
+        "kaputt": "faelle/a04-komma-statt-punkt/kaputt.xml",
+        "korrigiert": "faelle/a04-komma-statt-punkt/korrigiert.xml"
+      }
+    },
+    {
+      "id": "a05-deutsches-datum",
+      "titel": "Datum als TT.MM.JJJJ",
+      "title_en": "German date format",
+      "gruppe": "Datei ist kaputt",
+      "format": "xml",
+      "syntax": "ubl",
+      "pruefer_akzeptiert": false,
+      "meldungen": [
+        "XSD"
+      ],
+      "was": "Das Rechnungsdatum steht als `04.01.2027` in der Datei.",
+      "warum": "Das Schema verlangt JJJJ-MM-TT. So lässt sich das Datum nicht einlesen.",
+      "loesung": "Datum als `2027-01-04` ausgeben.",
+      "dateien": {
+        "kaputt": "faelle/a05-deutsches-datum/kaputt.xml",
+        "korrigiert": "faelle/a05-deutsches-datum/korrigiert.xml"
+      }
+    },
+    {
+      "id": "a06-falsche-reihenfolge",
+      "titel": "Richtige Felder, falsche Reihenfolge",
+      "title_en": "Valid elements in the wrong order",
+      "gruppe": "Datei ist kaputt",
+      "format": "xml",
+      "syntax": "ubl",
+      "pruefer_akzeptiert": false,
+      "meldungen": [
+        "XSD"
+      ],
+      "was": "Die Rechnungsart steht vor der Rechnungsnummer.",
+      "warum": "In UBL ist die Reihenfolge der Elemente fest vorgeschrieben. Die Datei sieht vollständig aus und fällt trotzdem durch.",
+      "loesung": "Elemente in der Reihenfolge des Schemas ausgeben.",
+      "dateien": {
+        "kaputt": "faelle/a06-falsche-reihenfolge/kaputt.xml",
+        "korrigiert": "faelle/a06-falsche-reihenfolge/korrigiert.xml"
+      }
+    },
+    {
+      "id": "a07-waehrung-fehlt-am-betrag",
+      "titel": "Betrag ohne Währungsangabe",
+      "title_en": "Amount without currencyID",
+      "gruppe": "Datei ist kaputt",
+      "format": "xml",
+      "syntax": "ubl",
+      "pruefer_akzeptiert": false,
+      "meldungen": [
+        "XSD"
+      ],
+      "was": "Am Zahlbetrag fehlt das Attribut `currencyID`.",
+      "warum": "Jeder Betrag in UBL muss seine Währung selbst nennen. Die Währung im Kopf reicht nicht.",
+      "loesung": "`currencyID=\"EUR\"` an jedem Betrag ausgeben.",
+      "dateien": {
+        "kaputt": "faelle/a07-waehrung-fehlt-am-betrag/kaputt.xml",
+        "korrigiert": "faelle/a07-waehrung-fehlt-am-betrag/korrigiert.xml"
+      }
+    },
+    {
+      "id": "a08-falscher-namensraum",
+      "titel": "Falscher XML-Namensraum",
+      "title_en": "Wrong XML namespace",
+      "gruppe": "Datei ist kaputt",
+      "format": "xml",
+      "syntax": "ubl",
+      "pruefer_akzeptiert": false,
+      "meldungen": [
+        "KEIN-SZENARIO"
+      ],
+      "was": "Der Namensraum der Rechnung endet auf `Invoice-3`. Den gibt es nicht.",
+      "warum": "Für das Programm ist das keine UBL-Rechnung, sondern ein unbekanntes Dokument. Es findet kein passendes Prüfszenario.",
+      "loesung": "Namensraum exakt aus dem UBL-2.1-Schema übernehmen: `urn:oasis:names:specification:ubl:schema:xsd:Invoice-2`.",
+      "dateien": {
+        "kaputt": "faelle/a08-falscher-namensraum/kaputt.xml",
+        "korrigiert": "faelle/a08-falscher-namensraum/korrigiert.xml"
+      }
+    },
+    {
+      "id": "a09-alte-xrechnung-version",
+      "titel": "Kennung einer alten XRechnung-Version",
+      "title_en": "Outdated XRechnung specification identifier",
+      "gruppe": "Datei ist kaputt",
+      "format": "xml",
+      "syntax": "ubl",
+      "pruefer_akzeptiert": false,
+      "meldungen": [
+        "KEIN-SZENARIO"
+      ],
+      "was": "Die Datei nennt sich XRechnung 2.3. Geprüft wird gegen Version 3.0.",
+      "warum": "Die Kennung entscheidet, welche Regeln gelten. Eine veraltete Kennung passt zu keinem aktuellen Szenario, auch wenn sonst alles stimmt.",
+      "loesung": "Aktuelle Kennung verwenden: `urn:cen.eu:en16931:2017#compliant#urn:xeinkauf.de:kosit:xrechnung_3.0`. Danach neu prüfen, denn auch Regeln haben sich geändert.",
+      "dateien": {
+        "kaputt": "faelle/a09-alte-xrechnung-version/kaputt.xml",
+        "korrigiert": "faelle/a09-alte-xrechnung-version/korrigiert.xml"
+      }
+    },
+    {
+      "id": "a10-cii-datumsformat",
+      "titel": "CII-Datum mit Bindestrichen",
+      "title_en": "CII date with hyphens",
+      "gruppe": "Datei ist kaputt",
+      "format": "xml",
+      "syntax": "cii",
+      "pruefer_akzeptiert": false,
+      "meldungen": [
+        "CII-DT-097",
+        "BR-TMP-7"
+      ],
+      "was": "In der CII-Fassung steht `2027-01-04`, obwohl das Format 102 `JJJJMMTT` bedeutet.",
+      "warum": "UBL und CII schreiben Datumsangaben verschieden. Wer beide erzeugt, verwechselt sie leicht.",
+      "loesung": "In CII mit `format=\"102\"` ohne Bindestriche schreiben: `20270104`.",
+      "dateien": {
+        "kaputt": "faelle/a10-cii-datumsformat/kaputt.xml",
+        "korrigiert": "faelle/a10-cii-datumsformat/korrigiert.xml"
+      }
+    },
+    {
+      "id": "b01-kaeuferreferenz-fehlt",
+      "titel": "Käuferreferenz fehlt",
+      "title_en": "Buyer reference missing",
+      "gruppe": "Pflichtangaben fehlen",
+      "format": "xml",
+      "syntax": "ubl",
+      "pruefer_akzeptiert": false,
+      "meldungen": [
+        "BR-DE-15"
+      ],
+      "was": "Das Feld BT-10 (`BuyerReference`) ist nicht da.",
+      "warum": "Die XRechnung verlangt es immer. Bei Behörden steht hier die Leitweg-ID, bei Firmen eine Referenz des Kunden.",
+      "loesung": "Leitweg-ID oder Referenz beim Kunden erfragen und in BT-10 eintragen.",
+      "dateien": {
+        "kaputt": "faelle/b01-kaeuferreferenz-fehlt/kaputt.xml",
+        "korrigiert": "faelle/b01-kaeuferreferenz-fehlt/korrigiert.xml"
+      }
+    },
+    {
+      "id": "b02-kontakt-fehlt",
+      "titel": "Ansprechpartner des Verkäufers fehlt",
+      "title_en": "Seller contact missing",
+      "gruppe": "Pflichtangaben fehlen",
+      "format": "xml",
+      "syntax": "ubl",
+      "pruefer_akzeptiert": false,
+      "meldungen": [
+        "BR-DE-2"
+      ],
+      "was": "Die ganze Gruppe BG-6 mit Name, Telefon und E-Mail fehlt.",
+      "warum": "Die XRechnung verlangt einen Kontakt. In der EU-Norm ist er freiwillig, deshalb fehlt er oft in internationaler Software.",
+      "loesung": "Name, Telefonnummer und E-Mail des Verkäufers angeben.",
+      "dateien": {
+        "kaputt": "faelle/b02-kontakt-fehlt/kaputt.xml",
+        "korrigiert": "faelle/b02-kontakt-fehlt/korrigiert.xml"
+      }
+    },
+    {
+      "id": "b03-telefon-fehlt",
+      "titel": "Telefonnummer fehlt",
+      "title_en": "Seller phone number missing",
+      "gruppe": "Pflichtangaben fehlen",
+      "format": "xml",
+      "syntax": "ubl",
+      "pruefer_akzeptiert": false,
+      "meldungen": [
+        "BR-DE-6",
+        "BR-DE-27"
+      ],
+      "was": "Der Kontakt ist da, aber ohne Telefonnummer.",
+      "warum": "Die XRechnung verlangt alle drei Angaben: Name, Telefon und E-Mail.",
+      "loesung": "BT-42 mit einer Telefonnummer füllen.",
+      "dateien": {
+        "kaputt": "faelle/b03-telefon-fehlt/kaputt.xml",
+        "korrigiert": "faelle/b03-telefon-fehlt/korrigiert.xml"
+      }
+    },
+    {
+      "id": "b04-ort-fehlt",
+      "titel": "Ort des Kunden fehlt",
+      "title_en": "Buyer city missing",
+      "gruppe": "Pflichtangaben fehlen",
+      "format": "xml",
+      "syntax": "ubl",
+      "pruefer_akzeptiert": false,
+      "meldungen": [
+        "BR-DE-8"
+      ],
+      "was": "In der Adresse des Kunden fehlt der Ort.",
+      "warum": "Die XRechnung verlangt Ort und Postleitzahl. Das passiert leicht, wenn beides in einem Feld gespeichert ist.",
+      "loesung": "Postleitzahl und Ort getrennt speichern und getrennt ausgeben.",
+      "dateien": {
+        "kaputt": "faelle/b04-ort-fehlt/kaputt.xml",
+        "korrigiert": "faelle/b04-ort-fehlt/korrigiert.xml"
+      }
+    },
+    {
+      "id": "b05-steuernummer-fehlt",
+      "titel": "Weder Steuernummer noch USt-IdNr.",
+      "title_en": "No seller tax number or VAT ID",
+      "gruppe": "Pflichtangaben fehlen",
+      "format": "xml",
+      "syntax": "ubl",
+      "pruefer_akzeptiert": false,
+      "meldungen": [
+        "BR-DE-16",
+        "BR-S-02",
+        "BR-CO-26"
+      ],
+      "was": "Beim Verkäufer fehlt jede steuerliche Nummer.",
+      "warum": "Bei steuerpflichtigen Umsätzen verlangt die Norm eine davon. Auch das Umsatzsteuergesetz nennt sie als Pflichtangabe.",
+      "loesung": "USt-IdNr. in BT-31 oder Steuernummer in BT-32 angeben.",
+      "dateien": {
+        "kaputt": "faelle/b05-steuernummer-fehlt/kaputt.xml",
+        "korrigiert": "faelle/b05-steuernummer-fehlt/korrigiert.xml"
+      }
+    },
+    {
+      "id": "b06-rechnungsnummer-leer",
+      "titel": "Rechnungsnummer ist leer",
+      "title_en": "Empty invoice number",
+      "gruppe": "Pflichtangaben fehlen",
+      "format": "xml",
+      "syntax": "ubl",
+      "pruefer_akzeptiert": false,
+      "meldungen": [
+        "BR-02",
+        "PEPPOL-EN16931-R008"
+      ],
+      "was": "Das Element `ID` ist vorhanden, enthält aber nichts.",
+      "warum": "Ein leeres Element zählt nicht als Angabe. Oft wurde ein Entwurf ohne Nummer exportiert.",
+      "loesung": "Rechnung erst exportieren, wenn die Nummer vergeben ist. Leere Elemente ganz weglassen.",
+      "dateien": {
+        "kaputt": "faelle/b06-rechnungsnummer-leer/kaputt.xml",
+        "korrigiert": "faelle/b06-rechnungsnummer-leer/korrigiert.xml"
+      }
+    },
+    {
+      "id": "b07-iban-fehlt",
+      "titel": "Überweisung ohne Konto",
+      "title_en": "Credit transfer without an account",
+      "gruppe": "Pflichtangaben fehlen",
+      "format": "xml",
+      "syntax": "ubl",
+      "pruefer_akzeptiert": false,
+      "meldungen": [
+        "BR-DE-23-a",
+        "BR-61",
+        "BR-DE-19"
+      ],
+      "was": "Als Zahlungsart steht SEPA-Überweisung, aber es gibt keine Bankverbindung.",
+      "warum": "Der Kunde weiß nicht, wohin er zahlen soll.",
+      "loesung": "Bei Code 58 oder 30 immer die Gruppe BG-17 mit IBAN ausgeben.",
+      "dateien": {
+        "kaputt": "faelle/b07-iban-fehlt/kaputt.xml",
+        "korrigiert": "faelle/b07-iban-fehlt/korrigiert.xml"
+      }
+    },
+    {
+      "id": "b08-zahlungsart-fehlt",
+      "titel": "Keine Zahlungsangaben",
+      "title_en": "Payment instructions missing",
+      "gruppe": "Pflichtangaben fehlen",
+      "format": "xml",
+      "syntax": "ubl",
+      "pruefer_akzeptiert": false,
+      "meldungen": [
+        "BR-DE-1"
+      ],
+      "was": "Der ganze Block mit Zahlungsart und Konto fehlt.",
+      "warum": "Die EU-Norm erlaubt das, die XRechnung nicht.",
+      "loesung": "Gruppe BG-16 mit Zahlungsart ausgeben, bei Überweisung mit IBAN.",
+      "dateien": {
+        "kaputt": "faelle/b08-zahlungsart-fehlt/kaputt.xml",
+        "korrigiert": "faelle/b08-zahlungsart-fehlt/korrigiert.xml"
+      }
+    },
+    {
+      "id": "b09-elektronische-adresse-fehlt",
+      "titel": "Elektronische Adresse des Kunden fehlt",
+      "title_en": "Buyer electronic address missing",
+      "gruppe": "Pflichtangaben fehlen",
+      "format": "xml",
+      "syntax": "ubl",
+      "pruefer_akzeptiert": false,
+      "meldungen": [
+        "PEPPOL-EN16931-R010"
+      ],
+      "was": "Die elektronische Adresse BT-49 (`EndpointID`) fehlt beim Kunden.",
+      "warum": "Sie ist nicht dasselbe wie die E-Mail im Kontakt. Ältere Software kennt das Feld oft nicht.",
+      "loesung": "Für E-Mail `schemeID=\"EM\"` verwenden, für die USt-IdNr. `9930`, für die Leitweg-ID `0204`.",
+      "dateien": {
+        "kaputt": "faelle/b09-elektronische-adresse-fehlt/kaputt.xml",
+        "korrigiert": "faelle/b09-elektronische-adresse-fehlt/korrigiert.xml"
+      }
+    },
+    {
+      "id": "b10-keine-position",
+      "titel": "Rechnung ohne Positionen",
+      "title_en": "Invoice without line items",
+      "gruppe": "Pflichtangaben fehlen",
+      "format": "xml",
+      "syntax": "ubl",
+      "pruefer_akzeptiert": false,
+      "meldungen": [
+        "XSD"
+      ],
+      "was": "Es gibt Summen, aber keine einzige Rechnungsposition.",
+      "warum": "Eine Rechnung braucht mindestens eine Position. Das passiert, wenn nur die Summen aus einem Alt-System übernommen werden.",
+      "loesung": "Mindestens eine Position mit Bezeichnung, Menge, Einheit und Preis ausgeben.",
+      "dateien": {
+        "kaputt": "faelle/b10-keine-position/kaputt.xml",
+        "korrigiert": "faelle/b10-keine-position/korrigiert.xml"
+      }
+    },
+    {
+      "id": "b11-cii-kaeuferreferenz-fehlt",
+      "titel": "Käuferreferenz fehlt (CII)",
+      "title_en": "Buyer reference missing (CII)",
+      "gruppe": "Pflichtangaben fehlen",
+      "format": "xml",
+      "syntax": "cii",
+      "pruefer_akzeptiert": false,
+      "meldungen": [
+        "BR-DE-15"
+      ],
+      "was": "Derselbe Fehler wie in B01, diesmal in der CII-Schreibweise.",
+      "warum": "Gut, um zu prüfen, ob eine Software beide Schreibweisen gleich behandelt.",
+      "loesung": "`ram:BuyerReference` ausgeben.",
+      "dateien": {
+        "kaputt": "faelle/b11-cii-kaeuferreferenz-fehlt/kaputt.xml",
+        "korrigiert": "faelle/b11-cii-kaeuferreferenz-fehlt/korrigiert.xml"
+      }
+    },
+    {
+      "id": "c01-cent-zu-viel",
+      "titel": "Ein Cent zu viel",
+      "title_en": "Off by one cent",
+      "gruppe": "Falsch gerechnet",
+      "format": "xml",
+      "syntax": "ubl",
+      "pruefer_akzeptiert": false,
+      "meldungen": [
+        "BR-CO-15"
+      ],
+      "was": "Netto 1000,00 € und Umsatzsteuer 190,00 € ergeben laut Datei 1190,01 €.",
+      "warum": "Summen müssen auf den Cent stimmen. Ursache ist meist das Rechnen mit Gleitkommazahlen.",
+      "loesung": "In ganzen Cent oder mit Dezimalzahlen rechnen und Summen aus gerundeten Werten bilden.",
+      "dateien": {
+        "kaputt": "faelle/c01-cent-zu-viel/kaputt.xml",
+        "korrigiert": "faelle/c01-cent-zu-viel/korrigiert.xml"
+      }
+    },
+    {
+      "id": "c02-positionen-ungleich-summe",
+      "titel": "Positionen passen nicht zur Summe",
+      "title_en": "Line totals do not add up",
+      "gruppe": "Falsch gerechnet",
+      "format": "xml",
+      "syntax": "ubl",
+      "pruefer_akzeptiert": false,
+      "meldungen": [
+        "BR-CO-10",
+        "BR-CO-13"
+      ],
+      "was": "Die Positionen ergeben 1000,00 €, als Summe steht 1050,00 € da.",
+      "warum": "Meist wurde eine Position gelöscht, aber die Summe nicht neu berechnet.",
+      "loesung": "Summen immer aus den Positionen berechnen und nie getrennt speichern.",
+      "dateien": {
+        "kaputt": "faelle/c02-positionen-ungleich-summe/kaputt.xml",
+        "korrigiert": "faelle/c02-positionen-ungleich-summe/korrigiert.xml"
+      }
+    },
+    {
+      "id": "c03-steuer-falsch-berechnet",
+      "titel": "19 % angegeben, 16 % gerechnet",
+      "title_en": "VAT amount does not match the rate",
+      "gruppe": "Falsch gerechnet",
+      "format": "xml",
+      "syntax": "ubl",
+      "pruefer_akzeptiert": false,
+      "meldungen": [
+        "BR-CO-17",
+        "BR-S-09"
+      ],
+      "was": "Als Steuersatz steht 19 %, der Steuerbetrag entspricht aber 16 %.",
+      "warum": "Der Fehler ist in sich schlüssig: Alle Summen passen zum falschen Steuerbetrag. Nur der Vergleich mit dem Satz deckt ihn auf.",
+      "loesung": "Steuerbetrag je Steuersatz aus Nettosumme mal Satz berechnen und auf zwei Stellen runden.",
+      "dateien": {
+        "kaputt": "faelle/c03-steuer-falsch-berechnet/kaputt.xml",
+        "korrigiert": "faelle/c03-steuer-falsch-berechnet/korrigiert.xml"
+      }
+    },
+    {
+      "id": "c04-drei-nachkommastellen",
+      "titel": "Drei Nachkommastellen in der Summe",
+      "title_en": "Three decimal places in a total",
+      "gruppe": "Falsch gerechnet",
+      "format": "xml",
+      "syntax": "ubl",
+      "pruefer_akzeptiert": false,
+      "meldungen": [
+        "BR-DEC-23",
+        "UBL-DT-01"
+      ],
+      "was": "Der Nettobetrag der Position steht als `950.001` da.",
+      "warum": "Summen dürfen höchstens zwei Nachkommastellen haben. Nur Einzelpreise dürfen genauer sein.",
+      "loesung": "Positionssummen auf zwei Stellen runden, bevor sie addiert werden.",
+      "dateien": {
+        "kaputt": "faelle/c04-drei-nachkommastellen/kaputt.xml",
+        "korrigiert": "faelle/c04-drei-nachkommastellen/korrigiert.xml"
+      }
+    },
+    {
+      "id": "c05-anzahlung-nicht-abgezogen",
+      "titel": "Anzahlung nicht abgezogen",
+      "title_en": "Prepaid amount not deducted",
+      "gruppe": "Falsch gerechnet",
+      "format": "xml",
+      "syntax": "ubl",
+      "pruefer_akzeptiert": false,
+      "meldungen": [
+        "BR-CO-16"
+      ],
+      "was": "Es sind 200,00 € als bezahlt angegeben, gefordert wird aber weiter der volle Betrag.",
+      "warum": "Der Kunde zahlt sonst doppelt.",
+      "loesung": "Zahlbetrag = Bruttosumme − bereits gezahlter Betrag.",
+      "dateien": {
+        "kaputt": "faelle/c05-anzahlung-nicht-abgezogen/kaputt.xml",
+        "korrigiert": "faelle/c05-anzahlung-nicht-abgezogen/korrigiert.xml"
+      }
+    },
+    {
+      "id": "c06-rabatt-vergessen",
+      "titel": "Rabatt steht da, zählt aber nicht",
+      "title_en": "Allowance missing from the totals",
+      "gruppe": "Falsch gerechnet",
+      "format": "xml",
+      "syntax": "ubl",
+      "pruefer_akzeptiert": false,
+      "meldungen": [
+        "BR-CO-11",
+        "BR-S-08"
+      ],
+      "was": "Ein Rabatt von 100,00 € ist aufgeführt, in den Summen fehlt er.",
+      "warum": "Die Beschreibung verspricht einen Rabatt, den der Kunde nicht bekommt.",
+      "loesung": "Rabatte auf Belegebene in `AllowanceTotalAmount`, Nettosumme und Steuerbasis berücksichtigen.",
+      "dateien": {
+        "kaputt": "faelle/c06-rabatt-vergessen/kaputt.xml",
+        "korrigiert": "faelle/c06-rabatt-vergessen/korrigiert.xml"
+      }
+    },
+    {
+      "id": "c07-negativer-einzelpreis",
+      "titel": "Gutschriftposition mit negativem Preis",
+      "title_en": "Negative item price",
+      "gruppe": "Falsch gerechnet",
+      "format": "xml",
+      "syntax": "ubl",
+      "pruefer_akzeptiert": false,
+      "meldungen": [
+        "BR-27"
+      ],
+      "was": "Eine Position zieht 50,00 € ab, indem der Einzelpreis negativ ist.",
+      "warum": "Einzelpreise dürfen nie negativ sein. Der Abzug gehört in die Menge.",
+      "loesung": "Menge auf −1 setzen und den Einzelpreis positiv lassen.",
+      "dateien": {
+        "kaputt": "faelle/c07-negativer-einzelpreis/kaputt.xml",
+        "korrigiert": "faelle/c07-negativer-einzelpreis/korrigiert.xml"
+      }
+    },
+    {
+      "id": "c08-cii-summe-falsch",
+      "titel": "Bruttosumme falsch (CII)",
+      "title_en": "Wrong grand total (CII)",
+      "gruppe": "Falsch gerechnet",
+      "format": "xml",
+      "syntax": "cii",
+      "pruefer_akzeptiert": false,
+      "meldungen": [
+        "BR-CO-15",
+        "BR-CO-16"
+      ],
+      "was": "In der CII-Fassung steht als Bruttosumme 1910.00 statt 1190.00, ein Zahlendreher.",
+      "warum": "Gut, um zu prüfen, ob eine Software auch bei CII nachrechnet.",
+      "loesung": "Bruttosumme aus Nettosumme und Steuer berechnen.",
+      "dateien": {
+        "kaputt": "faelle/c08-cii-summe-falsch/kaputt.xml",
+        "korrigiert": "faelle/c08-cii-summe-falsch/korrigiert.xml"
+      }
+    },
+    {
+      "id": "d01-land-ausgeschrieben",
+      "titel": "Land als „Deutschland“",
+      "title_en": "Country name instead of ISO code",
+      "gruppe": "Falsche Codes und Sonderfälle",
+      "format": "xml",
+      "syntax": "ubl",
+      "pruefer_akzeptiert": false,
+      "meldungen": [
+        "BR-CL-14"
+      ],
+      "was": "Beim Kunden steht `Deutschland` statt `DE`.",
+      "warum": "Erlaubt sind nur zweistellige ISO-Codes.",
+      "loesung": "Länder intern als ISO-3166-Code speichern.",
+      "dateien": {
+        "kaputt": "faelle/d01-land-ausgeschrieben/kaputt.xml",
+        "korrigiert": "faelle/d01-land-ausgeschrieben/korrigiert.xml"
+      }
+    },
+    {
+      "id": "d02-ustid-ohne-de",
+      "titel": "USt-IdNr. ohne „DE“",
+      "title_en": "VAT ID without country prefix",
+      "gruppe": "Falsche Codes und Sonderfälle",
+      "format": "xml",
+      "syntax": "ubl",
+      "pruefer_akzeptiert": false,
+      "meldungen": [
+        "BR-CO-09"
+      ],
+      "was": "Als USt-IdNr. steht nur `123456789` da.",
+      "warum": "Ohne Länderkürzel ist es keine gültige USt-IdNr. Häufig landet hier versehentlich die Steuernummer.",
+      "loesung": "USt-IdNr. mit `DE` ausgeben. Eine Steuernummer gehört in BT-32 mit dem Steuerschema `FC`.",
+      "dateien": {
+        "kaputt": "faelle/d02-ustid-ohne-de/kaputt.xml",
+        "korrigiert": "faelle/d02-ustid-ohne-de/korrigiert.xml"
+      }
+    },
+    {
+      "id": "d03-kleinunternehmer-ohne-grund",
+      "titel": "Kleinunternehmer ohne Hinweis",
+      "title_en": "VAT exemption without a reason",
+      "gruppe": "Falsche Codes und Sonderfälle",
+      "format": "xml",
+      "syntax": "ubl",
+      "pruefer_akzeptiert": false,
+      "meldungen": [
+        "BR-E-10"
+      ],
+      "was": "Die Rechnung weist keine Umsatzsteuer aus, sagt aber nicht warum.",
+      "warum": "Bei Steuerkategorie `E` verlangt die Norm einen Befreiungsgrund.",
+      "loesung": "Grund in BT-120 angeben, zum Beispiel den Hinweis auf § 19 UStG.",
+      "dateien": {
+        "kaputt": "faelle/d03-kleinunternehmer-ohne-grund/kaputt.xml",
+        "korrigiert": "faelle/d03-kleinunternehmer-ohne-grund/korrigiert.xml"
+      }
+    },
+    {
+      "id": "d04-skonto-als-freitext",
+      "titel": "Skonto falsch notiert",
+      "title_en": "Malformed cash discount line",
+      "gruppe": "Falsche Codes und Sonderfälle",
+      "format": "xml",
+      "syntax": "ubl",
+      "pruefer_akzeptiert": false,
+      "meldungen": [
+        "BR-DE-18"
+      ],
+      "was": "In den Zahlungsbedingungen steht `#SKONTO#TAGE=7#PROZENT=2#`.",
+      "warum": "Die XRechnung hat für Skonto eine feste Schreibweise mit zwei Nachkommastellen. Zeilen, die mit `#` beginnen, werden streng geprüft.",
+      "loesung": "So schreiben: `#SKONTO#TAGE=7#PROZENT=2.00#`, gefolgt von einem Zeilenumbruch.",
+      "dateien": {
+        "kaputt": "faelle/d04-skonto-als-freitext/kaputt.xml",
+        "korrigiert": "faelle/d04-skonto-als-freitext/korrigiert.xml"
+      }
+    },
+    {
+      "id": "d05-lastschrift-ohne-mandat",
+      "titel": "Lastschrift ohne Mandatsreferenz",
+      "title_en": "Direct debit without a mandate reference",
+      "gruppe": "Falsche Codes und Sonderfälle",
+      "format": "xml",
+      "syntax": "ubl",
+      "pruefer_akzeptiert": false,
+      "meldungen": [
+        "PEPPOL-EN16931-R061"
+      ],
+      "was": "Als Zahlungsart steht SEPA-Lastschrift, die Mandatsreferenz fehlt.",
+      "warum": "Ohne Referenz kann der Kunde die Abbuchung nicht zuordnen.",
+      "loesung": "Bei Code 59 Mandatsreferenz, Gläubiger-ID und IBAN des Kunden angeben.",
+      "dateien": {
+        "kaputt": "faelle/d05-lastschrift-ohne-mandat/kaputt.xml",
+        "korrigiert": "faelle/d05-lastschrift-ohne-mandat/korrigiert.xml"
+      }
+    },
+    {
+      "id": "d06-zeitraum-verdreht",
+      "titel": "Leistungszeitraum endet vor dem Beginn",
+      "title_en": "Billing period ends before it starts",
+      "gruppe": "Falsche Codes und Sonderfälle",
+      "format": "xml",
+      "syntax": "ubl",
+      "pruefer_akzeptiert": false,
+      "meldungen": [
+        "BR-29"
+      ],
+      "was": "Der Zeitraum läuft vom 31. Januar bis zum 1. Januar 2027.",
+      "warum": "Meist sind zwei Felder vertauscht.",
+      "loesung": "Schon bei der Eingabe prüfen, dass das Ende nicht vor dem Beginn liegt.",
+      "dateien": {
+        "kaputt": "faelle/d06-zeitraum-verdreht/kaputt.xml",
+        "korrigiert": "faelle/d06-zeitraum-verdreht/korrigiert.xml"
+      }
+    },
+    {
+      "id": "d07-unbekannte-waehrung",
+      "titel": "Währung „Euro“ statt „EUR“",
+      "title_en": "Currency name instead of ISO code",
+      "gruppe": "Falsche Codes und Sonderfälle",
+      "format": "xml",
+      "syntax": "ubl",
+      "pruefer_akzeptiert": false,
+      "meldungen": [
+        "BR-CL-04",
+        "BR-CO-15"
+      ],
+      "was": "Als Rechnungswährung steht `Euro` in der Datei.",
+      "warum": "Erlaubt sind nur dreistellige ISO-Codes.",
+      "loesung": "`EUR` ausgeben, im Kopf und an jedem Betrag.",
+      "dateien": {
+        "kaputt": "faelle/d07-unbekannte-waehrung/kaputt.xml",
+        "korrigiert": "faelle/d07-unbekannte-waehrung/korrigiert.xml"
+      }
+    },
+    {
+      "id": "e01-iban-zahlendreher",
+      "titel": "IBAN mit Zahlendreher",
+      "title_en": "IBAN with swapped digits",
+      "gruppe": "Prüfer sagt Ja, Rechnung ist trotzdem falsch",
+      "format": "xml",
+      "syntax": "ubl",
+      "pruefer_akzeptiert": true,
+      "meldungen": [
+        "BR-DE-19"
+      ],
+      "was": "Zwei Ziffern der IBAN sind vertauscht, die Prüfsumme stimmt nicht mehr.",
+      "warum": "Der offizielle Prüfer meldet nur eine Warnung und nimmt die Rechnung an. Wer Warnungen ausblendet, merkt es erst beim Bezahlen.",
+      "loesung": "IBAN-Prüfsumme (Modulo 97) schon bei der Eingabe prüfen und Warnungen anzeigen.",
+      "dateien": {
+        "kaputt": "faelle/e01-iban-zahlendreher/kaputt.xml",
+        "korrigiert": "faelle/e01-iban-zahlendreher/korrigiert.xml"
+      }
+    },
+    {
+      "id": "e02-leistungsdatum-fehlt",
+      "titel": "Leistungsdatum fehlt",
+      "title_en": "Supply date missing",
+      "gruppe": "Prüfer sagt Ja, Rechnung ist trotzdem falsch",
+      "format": "xml",
+      "syntax": "ubl",
+      "pruefer_akzeptiert": true,
+      "meldungen": [
+        "BR-DE-TMP-32"
+      ],
+      "was": "Nirgends steht, wann die Leistung erbracht wurde.",
+      "warum": "Der Prüfer gibt nur einen Hinweis. Nach dem Umsatzsteuergesetz gehört der Zeitpunkt der Leistung aber zu den Pflichtangaben.",
+      "loesung": "Lieferdatum (BT-72) oder Leistungszeitraum (BG-14) angeben, auch wenn es dem Rechnungsdatum entspricht.",
+      "dateien": {
+        "kaputt": "faelle/e02-leistungsdatum-fehlt/kaputt.xml",
+        "korrigiert": "faelle/e02-leistungsdatum-fehlt/korrigiert.xml"
+      }
+    },
+    {
+      "id": "e03-menge-mal-preis",
+      "titel": "Menge mal Preis ergibt etwas anderes",
+      "title_en": "Quantity times price does not match the line total",
+      "gruppe": "Prüfer sagt Ja, Rechnung ist trotzdem falsch",
+      "format": "xml",
+      "syntax": "ubl",
+      "pruefer_akzeptiert": true,
+      "meldungen": [
+        "PEPPOL-EN16931-R120"
+      ],
+      "was": "10 Stunden zu 85,00 € sollen 950,00 € ergeben. Richtig wären 850,00 €.",
+      "warum": "Der Prüfer warnt nur. Die Summen danach passen zusammen, also bleibt die Rechnung gültig.",
+      "loesung": "Positionssumme immer aus Menge und Preis berechnen und beim Empfang nachrechnen.",
+      "dateien": {
+        "kaputt": "faelle/e03-menge-mal-preis/kaputt.xml",
+        "korrigiert": "faelle/e03-menge-mal-preis/korrigiert.xml"
+      }
+    },
+    {
+      "id": "e04-leistung-diverses",
+      "titel": "Leistung heißt nur „Diverses“",
+      "title_en": "Meaningless item description",
+      "gruppe": "Prüfer sagt Ja, Rechnung ist trotzdem falsch",
+      "format": "xml",
+      "syntax": "ubl",
+      "pruefer_akzeptiert": true,
+      "meldungen": [],
+      "was": "Beide Positionen heißen `Diverses`.",
+      "warum": "Formal ist das Feld gefüllt. Das Umsatzsteuergesetz verlangt aber Art und Umfang der Leistung.",
+      "loesung": "Leistung so beschreiben, dass ein Außenstehender sie erkennt.",
+      "dateien": {
+        "kaputt": "faelle/e04-leistung-diverses/kaputt.xml",
+        "korrigiert": "faelle/e04-leistung-diverses/korrigiert.xml"
+      }
+    },
+    {
+      "id": "e05-faellig-vor-rechnungsdatum",
+      "titel": "Fällig vor dem Rechnungsdatum",
+      "title_en": "Due date before the issue date",
+      "gruppe": "Prüfer sagt Ja, Rechnung ist trotzdem falsch",
+      "format": "xml",
+      "syntax": "ubl",
+      "pruefer_akzeptiert": true,
+      "meldungen": [],
+      "was": "Die Rechnung ist vom 4. Januar 2027 und war am 18. Januar 2026 fällig.",
+      "warum": "Typischer Fehler am Jahreswechsel. Mahnläufe können die Rechnung sofort als überfällig behandeln.",
+      "loesung": "Fälligkeit aus Rechnungsdatum und Zahlungsziel berechnen, nicht eintippen.",
+      "dateien": {
+        "kaputt": "faelle/e05-faellig-vor-rechnungsdatum/kaputt.xml",
+        "korrigiert": "faelle/e05-faellig-vor-rechnungsdatum/korrigiert.xml"
+      }
+    },
+    {
+      "id": "e06-datum-in-ferner-zukunft",
+      "titel": "Rechnungsdatum im Jahr 2072",
+      "title_en": "Issue date in the year 2072",
+      "gruppe": "Prüfer sagt Ja, Rechnung ist trotzdem falsch",
+      "format": "xml",
+      "syntax": "ubl",
+      "pruefer_akzeptiert": true,
+      "meldungen": [],
+      "was": "Das Rechnungsdatum lautet 2072-01-04, die Ziffern sind vertauscht.",
+      "warum": "Das Format stimmt, also hat der Prüfer nichts einzuwenden.",
+      "loesung": "Beim Empfang warnen, wenn ein Datum weit in der Zukunft oder Vergangenheit liegt.",
+      "dateien": {
+        "kaputt": "faelle/e06-datum-in-ferner-zukunft/kaputt.xml",
+        "korrigiert": "faelle/e06-datum-in-ferner-zukunft/korrigiert.xml"
+      }
+    },
+    {
+      "id": "e07-hinweis-widerspricht",
+      "titel": "Hinweistext widerspricht den Daten",
+      "title_en": "Free-text note contradicts the data",
+      "gruppe": "Prüfer sagt Ja, Rechnung ist trotzdem falsch",
+      "format": "xml",
+      "syntax": "ubl",
+      "pruefer_akzeptiert": true,
+      "meldungen": [],
+      "was": "Im Freitext steht eine andere IBAN und ein anderer Betrag als in den Datenfeldern.",
+      "warum": "Menschen lesen den Text, Programme die Felder. Beide überweisen dann etwas anderes. Auch Betrüger nutzen so etwas.",
+      "loesung": "Keine Zahlungsdaten im Freitext wiederholen. Beim Empfang bei abweichender Bankverbindung nachfragen.",
+      "dateien": {
+        "kaputt": "faelle/e07-hinweis-widerspricht/kaputt.xml",
+        "korrigiert": "faelle/e07-hinweis-widerspricht/korrigiert.xml"
+      }
+    },
+    {
+      "id": "e08-korrektur-ohne-bezug",
+      "titel": "Korrekturrechnung ohne Bezug",
+      "title_en": "Corrected invoice without a reference",
+      "gruppe": "Prüfer sagt Ja, Rechnung ist trotzdem falsch",
+      "format": "xml",
+      "syntax": "ubl",
+      "pruefer_akzeptiert": true,
+      "meldungen": [
+        "BR-DE-26"
+      ],
+      "was": "Die Rechnung ist als Korrektur (Code 384) markiert, nennt aber die ursprüngliche Rechnung nicht.",
+      "warum": "Der Prüfer warnt nur. Der Kunde kann die Korrektur nicht zuordnen und bucht womöglich beide.",
+      "loesung": "Nummer der ursprünglichen Rechnung in BG-3 angeben.",
+      "dateien": {
+        "kaputt": "faelle/e08-korrektur-ohne-bezug/kaputt.xml",
+        "korrigiert": "faelle/e08-korrektur-ohne-bezug/korrigiert.xml"
+      }
+    },
+    {
+      "id": "e09-kleinunternehmer-mit-steuer",
+      "titel": "§ 19 im Text, Umsatzsteuer in den Daten",
+      "title_en": "Small-business note but VAT charged",
+      "gruppe": "Prüfer sagt Ja, Rechnung ist trotzdem falsch",
+      "format": "xml",
+      "syntax": "ubl",
+      "pruefer_akzeptiert": true,
+      "meldungen": [],
+      "was": "Im Hinweis steht, dass nach § 19 UStG keine Umsatzsteuer berechnet wird. Die Daten weisen trotzdem 190,00 € aus.",
+      "warum": "Für den Prüfer ist Freitext nur Text. Steuerlich ist das heikel, denn unberechtigt ausgewiesene Umsatzsteuer kann geschuldet werden.",
+      "loesung": "Steuerkategorie `E` mit 0 % und Befreiungsgrund verwenden, siehe `d03`. Im Zweifel steuerlich beraten lassen.",
+      "dateien": {
+        "kaputt": "faelle/e09-kleinunternehmer-mit-steuer/kaputt.xml",
+        "korrigiert": "faelle/e09-kleinunternehmer-mit-steuer/korrigiert.xml"
+      }
+    },
+    {
+      "id": "e10-einheit-stueck",
+      "titel": "Einheit „Stk“ statt Code",
+      "title_en": "Free-text unit instead of a UN/ECE code",
+      "gruppe": "Prüfer sagt Ja, Rechnung ist trotzdem falsch",
+      "format": "xml",
+      "syntax": "ubl",
+      "pruefer_akzeptiert": true,
+      "meldungen": [
+        "BR-CL-23"
+      ],
+      "was": "Als Einheit steht `Stk` in der Datei.",
+      "warum": "Einheiten sind genormte Codes, kein freier Text. Die Regel schlägt an, die offizielle XRechnung-Konfiguration stuft sie aber herab: Der KoSIT-Validator nimmt die Rechnung trotzdem an. Andere Prüfer lehnen sie ab.",
+      "loesung": "Übliche Codes: `C62` oder `H87` für Stück, `HUR` für Stunde, `DAY` für Tag, `LS` für pauschal.",
+      "dateien": {
+        "kaputt": "faelle/e10-einheit-stueck/kaputt.xml",
+        "korrigiert": "faelle/e10-einheit-stueck/korrigiert.xml"
+      }
+    },
+    {
+      "id": "f01-pdf-ohne-xml",
+      "titel": "Normales PDF statt E-Rechnung",
+      "title_en": "Plain PDF without embedded XML",
+      "gruppe": "ZUGFeRD-PDF",
+      "format": "pdf",
+      "syntax": "zugferd",
+      "pruefer_akzeptiert": false,
+      "meldungen": [],
+      "was": "Das PDF sieht genauso aus wie eine ZUGFeRD-Rechnung, enthält aber keine XML-Daten.",
+      "warum": "Seit 2025 gilt ein einfaches PDF nicht mehr als E-Rechnung, sondern als „sonstige Rechnung“. Am Bildschirm ist der Unterschied nicht zu sehen.",
+      "loesung": "Rechnung aus der Software als ZUGFeRD oder XRechnung ausgeben. Beim Empfang im PDF nach der eingebetteten Datei `factur-x.xml` suchen.",
+      "dateien": {
+        "kaputt": "faelle/f01-pdf-ohne-xml/kaputt.pdf",
+        "korrigiert": "faelle/f01-pdf-ohne-xml/korrigiert.pdf"
+      }
+    },
+    {
+      "id": "f02-falscher-dateiname",
+      "titel": "XML unter falschem Namen eingebettet",
+      "title_en": "Embedded XML has the wrong file name",
+      "gruppe": "ZUGFeRD-PDF",
+      "format": "pdf",
+      "syntax": "zugferd",
+      "pruefer_akzeptiert": false,
+      "meldungen": [],
+      "was": "Die Rechnungsdaten stecken im PDF, heißen aber `rechnung.xml` statt `factur-x.xml`.",
+      "warum": "Programme suchen nach dem festgelegten Namen. Sie halten die Datei sonst für ein normales PDF.",
+      "loesung": "Einbettung exakt `factur-x.xml` nennen, bei eingebetteter XRechnung `xrechnung.xml`.",
+      "dateien": {
+        "kaputt": "faelle/f02-falscher-dateiname/kaputt.pdf",
+        "korrigiert": "faelle/f02-falscher-dateiname/korrigiert.pdf"
+      }
+    },
+    {
+      "id": "f03-xml-abgeschnitten",
+      "titel": "Eingebettetes XML ist beschädigt",
+      "title_en": "Embedded XML is truncated",
+      "gruppe": "ZUGFeRD-PDF",
+      "format": "pdf",
+      "syntax": "zugferd",
+      "pruefer_akzeptiert": false,
+      "meldungen": [],
+      "was": "Das PDF lässt sich normal öffnen, das XML darin bricht aber nach der Hälfte ab.",
+      "warum": "Beim Ansehen fällt nichts auf. Erst der Import in die Buchhaltung scheitert.",
+      "loesung": "Nach dem Erzeugen das XML wieder aus dem PDF lesen und prüfen.",
+      "dateien": {
+        "kaputt": "faelle/f03-xml-abgeschnitten/kaputt.pdf",
+        "korrigiert": "faelle/f03-xml-abgeschnitten/korrigiert.pdf"
+      }
+    },
+    {
+      "id": "f04-bild-und-daten-verschieden",
+      "titel": "PDF zeigt 1.190 €, die Daten sagen 1.785 €",
+      "title_en": "Visible PDF and embedded data disagree",
+      "gruppe": "ZUGFeRD-PDF",
+      "format": "pdf",
+      "syntax": "zugferd",
+      "pruefer_akzeptiert": true,
+      "meldungen": [],
+      "was": "Der sichtbare Teil nennt 1.190,00 €. Im XML steht eine in sich stimmige Rechnung über 1.785,00 €.",
+      "warum": "Prüfprogramme vergleichen Bild und Daten nicht. Der Mensch gibt 1.190 € frei, die Software überweist 1.785 €.",
+      "loesung": "PDF und XML immer aus demselben Datensatz erzeugen. Beim Empfang die Beträge aus dem XML anzeigen, nicht nur das PDF.",
+      "dateien": {
+        "kaputt": "faelle/f04-bild-und-daten-verschieden/kaputt.pdf",
+        "korrigiert": "faelle/f04-bild-und-daten-verschieden/korrigiert.pdf"
+      }
+    },
+    {
+      "id": "f05-profil-minimum",
+      "titel": "ZUGFeRD im Profil MINIMUM",
+      "title_en": "ZUGFeRD profile MINIMUM",
+      "gruppe": "ZUGFeRD-PDF",
+      "format": "pdf",
+      "syntax": "zugferd",
+      "pruefer_akzeptiert": true,
+      "meldungen": [],
+      "was": "Das PDF enthält XML, aber nur Eckdaten ohne Positionen.",
+      "warum": "Technisch ist die Datei gültiges ZUGFeRD. Die Finanzverwaltung erkennt die Profile MINIMUM und BASIC WL aber nicht als E-Rechnung an.",
+      "loesung": "Mindestens das Profil BASIC verwenden, besser EN 16931.",
+      "dateien": {
+        "kaputt": "faelle/f05-profil-minimum/kaputt.pdf",
+        "korrigiert": "faelle/f05-profil-minimum/korrigiert.pdf"
+      }
+    }
+  ]
+}

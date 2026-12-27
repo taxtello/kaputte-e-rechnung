@@ -1,0 +1,19 @@
+name: Fälle prüfen
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  pruefen:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - name: XML neu erzeugen und vergleichen
+        run: |
+          python3 scripts/erzeugen.py
+          python3 scripts/dokumentieren.py
+          git diff --exit-code
+      - name: Mit KoSIT-Validator und Mustang prüfen
+        run: python3 scripts/pruefen.py
