@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Schlägst du die KI?</title>
+<meta name="claude:search" content="Ein Suchspiel mit zehn Rechnungen. Man tippt auf die Zeile, die falsch ist, oder lässt die Rechnung durchgehen. Am Ende steht das eigene Ergebnis neben dem des offiziellen E-Rechnungs-Prüfers und der KI. Gelber Schreibtisch, weißes Rechnungspapier, roter Stempel. Auch: Fehlersuche, Rechnungsquiz.">
+<meta name="description" content="Zehn Rechnungen, acht davon falsch. Findest du mehr Fehler als der offizielle E-Rechnungs-Prüfer? Kostenlos, ohne Anmeldung.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+:root{color-scheme:light;--gelb:#ffc72e;--ink:#17130a;--rot:#d3202a;--gut:#0b6b43;--papier:#fff;--linie:#d9d6cd}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--gelb);color:var(--ink);font:16px/1.5 "Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible{outline:3px solid #1546d8;outline-offset:2px}
+a{color:inherit;text-underline-offset:3px}
+main{max-width:1080px;margin:auto;padding:24px 16px 56px;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:20px 48px;align-items:start}
+h1{font-size:clamp(34px,5.4vw,56px);line-height:1.02;letter-spacing:-.035em;font-weight:800;margin:0 0 14px;text-wrap:balance}
+p{margin:0 0 14px;max-width:60ch}
+#seite{position:sticky;top:24px}
+.stand{display:flex;gap:5px;margin:20px 0 8px}
+.stand i{flex:1;height:10px;border-radius:5px;background:#17130a26}
+.stand .ja{background:var(--gut)}.stand .nein{background:var(--rot)}.stand .jetzt{background:var(--ink)}
+.klein{font-size:14px}
+.taste{display:block;width:100%;min-height:52px;padding:12px 18px;border:0;border-radius:12px;background:var(--ink);color:#fff;font-weight:700;text-align:center;text-decoration:none}
+.taste:hover{background:#3a321f}
+.zwei{background:none;color:var(--ink);border:2px solid var(--ink);margin-top:10px}.zwei:hover{background:#17130a14}
+.blatt{position:relative;background:var(--papier);padding:clamp(18px,4vw,40px);box-shadow:0 1px 0 #0002,0 22px 44px -18px #5c430080;transform:rotate(.6deg)}
+.blatt h2{font-size:26px;letter-spacing:-.02em;margin:22px 0 10px}
+.kopf{display:flex;justify-content:space-between;gap:16px;font-size:14px}.kopf b{display:block;font-size:16px}
+.z{display:flex;justify-content:space-between;gap:16px;width:100%;min-height:44px;align-items:center;padding:7px 10px;margin:0;border:0;border-bottom:1px solid var(--linie);background:none;text-align:left;border-radius:0}
+.z span:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.z small{display:block;font-size:14px;color:#5b5545}
+.z:not(:disabled):hover{background:#fff0bd}
+.z:disabled{cursor:default;color:inherit}
+.z.hin{background:#ffe0e0;box-shadow:inset 0 0 0 2px var(--rot)}
+.z.daneben{background:#eee;text-decoration:line-through}
+.gross{font-weight:800;font-size:19px}
+.summen{margin:16px 0}
+.stempel{position:absolute;right:6%;top:15%;padding:4px 16px;border:5px solid;border-radius:8px;font-size:clamp(24px,5vw,38px);font-weight:900;line-height:1.2;transform:rotate(-13deg);background:#ffffffd9;pointer-events:none;animation:druck .22s ease-out}
+.stempel.rot{color:var(--rot)}.stempel.gruen{color:var(--gut)}
+@keyframes druck{from{transform:rotate(-13deg) scale(1.9);opacity:0}}
+.urteil{font-size:22px;font-weight:800;line-height:1.2;margin:0 0 6px}
+.reihe span:nth-of-type(2n){text-align:right}.reihe{display:grid;grid-template-columns:minmax(0,1fr) 6em;gap:2px 12px;margin:18px 0;font-weight:700}
+.reihe div{grid-column:1/-1;height:26px;background:#f0ede4;margin-bottom:12px}.reihe div i{display:block;height:100%;background:var(--ink)}.reihe .du i{background:var(--rot)}
+.blatt.ende{transform:none}
+.ende ul{padding:0;margin:0;list-style:none}.ende li{padding:10px 0;border-top:1px solid var(--linie)}
+.ende li b{display:block}
+@media(max-width:760px){main{grid-template-columns:minmax(0,1fr);gap:18px}#seite{position:static}.stand{margin:12px 0 6px}#aktion{position:sticky;bottom:0;order:3;background:var(--gelb);padding:12px 0;z-index:2}#seite{display:contents}#blatt{order:2}#aktion.fertig{position:static;order:1}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<main>
+  <div id="seite">
+    <header>
+      <h1>Schlägst du die KI?</h1>
+      <p id="intro">Zehn Rechnungen, manche sind falsch. Tippe auf die Zeile, die nicht stimmt. Du hast nur einen Versuch.</p>
+      <div class="stand" id="stand" role="img"></div>
+      <p class="klein" id="zaehler"></p>
+    </header>
+    <div id="aktion" aria-live="polite"></div>
+  </div>
+  <section id="blatt" aria-label="Rechnung"></section>
+</main>
+<script>
+{
+const R=/*daten*/[{"id":"c05-anzahlung-nicht-abgezogen","ziel":["zahl","bezahlt"],"text":"200 € sind schon bezahlt. Offen sind 990 €, nicht 1.190 €.","prueferRichtig":true,"r":{"nr":"RE-2027-001","datum":"2027-01-04","faellig":"2027-01-18","leistung":"2027-01-04","hinweis":"","von":"Studio Beispiel, Mira Muster","an":"Kunde Beispiel GmbH","ustid":"DE123456789","iban":"DE79000000001234567890","pos":[{"name":"Webdesign Startseite","menge":"10","einheit":"Std.","preis":"95.00","summe":"950.00"},{"name":"Bildlizenz Kopfbereich","menge":"1","einheit":"Stück","preis":"50.00","summe":"50.00"}],"rabatt":"","netto":"1000.00","satz":"19","steuer":"190.00","brutto":"1190.00","bezahlt":"200.00","zahl":"1190.00"}},{"id":"e03-menge-mal-preis","ziel":["pos1"],"text":"10 Stunden zu 85 € sind 850 €, nicht 950 €. Danach stimmt jede Summe, deshalb fällt es kaum auf.","prueferRichtig":false,"r":{"nr":"RE-2027-001","datum":"2027-01-04","faellig":"2027-01-18","leistung":"2027-01-04","hinweis":"","von":"Studio Beispiel, Mira Muster","an":"Kunde Beispiel GmbH","ustid":"DE123456789","iban":"DE79000000001234567890","pos":[{"name":"Webdesign Startseite","menge":"10","einheit":"Std.","preis":"85.00","summe":"950.00"},{"name":"Bildlizenz Kopfbereich","menge":"1","einheit":"Stück","preis":"50.00","summe":"50.00"}],"rabatt":"","netto":"1000.00","satz":"19","steuer":"190.00","brutto":"1190.00","bezahlt":"","zahl":"1190.00"}},{"id":"d03-kleinunternehmer-ohne-grund","ziel":[],"text":"Alles richtig. Bei Kleinunternehmern fehlt die Umsatzsteuer zu Recht, und der Hinweis nennt den Grund.","prueferRichtig":true,"r":{"nr":"RE-2027-001","datum":"2027-01-04","faellig":"2027-01-18","leistung":"2027-01-04","hinweis":"Kein Ausweis von Umsatzsteuer, Kleinunternehmer gemäß § 19 UStG","von":"Studio Beispiel, Mira Muster","an":"Kunde Beispiel GmbH","ustid":"DE123456789","iban":"DE79000000001234567890","pos":[{"name":"Webdesign Startseite","menge":"10","einheit":"Std.","preis":"95.00","summe":"950.00"},{"name":"Bildlizenz Kopfbereich","menge":"1","einheit":"Stück","preis":"50.00","summe":"50.00"}],"rabatt":"","netto":"1000.00","satz":"0","steuer":"0.00","brutto":"1000.00","bezahlt":"","zahl":"1000.00"}},{"id":"c01-cent-zu-viel","ziel":["brutto","zahl"],"text":"1.000,00 € plus 190,00 € sind 1.190,00 €. Hier steht ein Cent zu viel.","prueferRichtig":true,"r":{"nr":"RE-2027-001","datum":"2027-01-04","faellig":"2027-01-18","leistung":"2027-01-04","hinweis":"","von":"Studio Beispiel, Mira Muster","an":"Kunde Beispiel GmbH","ustid":"DE123456789","iban":"DE79000000001234567890","pos":[{"name":"Webdesign Startseite","menge":"10","einheit":"Std.","preis":"95.00","summe":"950.00"},{"name":"Bildlizenz Kopfbereich","menge":"1","einheit":"Stück","preis":"50.00","summe":"50.00"}],"rabatt":"","netto":"1000.00","satz":"19","steuer":"190.00","brutto":"1190.01","bezahlt":"","zahl":"1190.01"}},{"id":"e05-faellig-vor-rechnungsdatum","ziel":["faellig","datum"],"text":"Die Rechnung war fast ein Jahr fällig, bevor sie geschrieben wurde. Ein Klassiker im Januar.","prueferRichtig":false,"r":{"nr":"RE-2027-001","datum":"2027-01-04","faellig":"2026-01-18","leistung":"2027-01-04","hinweis":"","von":"Studio Beispiel, Mira Muster","an":"Kunde Beispiel GmbH","ustid":"DE123456789","iban":"DE79000000001234567890","pos":[{"name":"Webdesign Startseite","menge":"10","einheit":"Std.","preis":"95.00","summe":"950.00"},{"name":"Bildlizenz Kopfbereich","menge":"1","einheit":"Stück","preis":"50.00","summe":"50.00"}],"rabatt":"","netto":"1000.00","satz":"19","steuer":"190.00","brutto":"1190.00","bezahlt":"","zahl":"1190.00"}},{"id":"e09-kleinunternehmer-mit-steuer","ziel":["hinweis","steuer"],"text":"Der Hinweis sagt: keine Umsatzsteuer. Berechnet werden trotzdem 190 €.","prueferRichtig":false,"r":{"nr":"RE-2027-001","datum":"2027-01-04","faellig":"2027-01-18","leistung":"2027-01-04","hinweis":"Gemäß § 19 UStG wird keine Umsatzsteuer berechnet.","von":"Studio Beispiel, Mira Muster","an":"Kunde Beispiel GmbH","ustid":"DE123456789","iban":"DE79000000001234567890","pos":[{"name":"Webdesign Startseite","menge":"10","einheit":"Std.","preis":"95.00","summe":"950.00"},{"name":"Bildlizenz Kopfbereich","menge":"1","einheit":"Stück","preis":"50.00","summe":"50.00"}],"rabatt":"","netto":"1000.00","satz":"19","steuer":"190.00","brutto":"1190.00","bezahlt":"","zahl":"1190.00"}},{"id":"c06-rabatt-vergessen","ziel":[],"text":"Alles richtig. Der Rabatt ist abgezogen, und die Steuer ist auf 900 € gerechnet.","prueferRichtig":true,"r":{"nr":"RE-2027-001","datum":"2027-01-04","faellig":"2027-01-18","leistung":"2027-01-04","hinweis":"","von":"Studio Beispiel, Mira Muster","an":"Kunde Beispiel GmbH","ustid":"DE123456789","iban":"DE79000000001234567890","pos":[{"name":"Webdesign Startseite","menge":"10","einheit":"Std.","preis":"95.00","summe":"950.00"},{"name":"Bildlizenz Kopfbereich","menge":"1","einheit":"Stück","preis":"50.00","summe":"50.00"}],"rabatt":"100.00","netto":"900.00","satz":"19","steuer":"171.00","brutto":"1071.00","bezahlt":"","zahl":"1071.00"}},{"id":"e02-leistungsdatum-fehlt","ziel":["leistung"],"text":"Es steht nirgends, wann die Leistung erbracht wurde. Das ist eine Pflichtangabe.","prueferRichtig":false,"r":{"nr":"RE-2027-001","datum":"2027-01-04","faellig":"2027-01-18","leistung":"","hinweis":"","von":"Studio Beispiel, Mira Muster","an":"Kunde Beispiel GmbH","ustid":"DE123456789","iban":"DE79000000001234567890","pos":[{"name":"Webdesign Startseite","menge":"10","einheit":"Std.","preis":"95.00","summe":"950.00"},{"name":"Bildlizenz Kopfbereich","menge":"1","einheit":"Stück","preis":"50.00","summe":"50.00"}],"rabatt":"","netto":"1000.00","satz":"19","steuer":"190.00","brutto":"1190.00","bezahlt":"","zahl":"1190.00"}},{"id":"c03-steuer-falsch-berechnet","ziel":["steuer"],"text":"19 % von 1.000 € sind 190 €. Die 160 € wären 16 %.","prueferRichtig":true,"r":{"nr":"RE-2027-001","datum":"2027-01-04","faellig":"2027-01-18","leistung":"2027-01-04","hinweis":"","von":"Studio Beispiel, Mira Muster","an":"Kunde Beispiel GmbH","ustid":"DE123456789","iban":"DE79000000001234567890","pos":[{"name":"Webdesign Startseite","menge":"10","einheit":"Std.","preis":"95.00","summe":"950.00"},{"name":"Bildlizenz Kopfbereich","menge":"1","einheit":"Stück","preis":"50.00","summe":"50.00"}],"rabatt":"","netto":"1000.00","satz":"19","steuer":"160.00","brutto":"1160.00","bezahlt":"","zahl":"1160.00"}},{"id":"e07-hinweis-widerspricht","ziel":["hinweis","iban","zahl"],"text":"Der Hinweis nennt ein „neues Konto“ und einen anderen Betrag als die Rechnung. So arbeiten auch Betrüger.","prueferRichtig":false,"r":{"nr":"RE-2027-001","datum":"2027-01-04","faellig":"2027-01-18","leistung":"2027-01-04","hinweis":"Bitte überweisen Sie 1.290,00 EUR auf unser neues Konto DE02000000000987654321.","von":"Studio Beispiel, Mira Muster","an":"Kunde Beispiel GmbH","ustid":"DE123456789","iban":"DE79000000001234567890","pos":[{"name":"Webdesign Startseite","menge":"10","einheit":"Std.","preis":"95.00","summe":"950.00"},{"name":"Bildlizenz Kopfbereich","menge":"1","einheit":"Stück","preis":"50.00","summe":"50.00"}],"rabatt":"","netto":"1000.00","satz":"19","steuer":"190.00","brutto":"1190.00","bezahlt":"","zahl":"1190.00"}}]/*ende*/;
+const KI={name:'Claude Sonnet 5.6 und Opus 5.6',punkte:10};
+const $=i=>document.getElementById(i);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
+const geld=s=>Number(s).toLocaleString('de-DE',{minimumFractionDigits:2})+' €';
+const tag=s=>s?s.split('-').reverse().join('.'):'nicht angegeben';
+const heute='05.01.2027';
+let s={i:0,antwort:[],wahl:null,ms:0};
+let start=Date.now();
+const richtig=(r,w)=>r.ziel.length?r.ziel.includes(w):w==='ok';
+const punkte=()=>R.filter((r,i)=>richtig(r,s.antwort[i])).length;
+const kopie=()=>({...s,ms:s.ms+Date.now()-start});
+function zeile(k,links,rechts,extra=''){
+  const r=R[s.i],fertig=s.wahl!==null;
+  const c=fertig?(r.ziel.includes(k)?'hin':s.wahl===k?'daneben':''):'';
+  return `<button class="z ${extra} ${c}" data-k="${k}" ${fertig?'disabled':''}><span>${links}</span><span>${rechts}</span></button>`;
+}
+function stand(){
+  $('stand').innerHTML=R.map((r,i)=>`<i class="${i<s.antwort.length?(richtig(r,s.antwort[i])?'ja':'nein'):i===s.i?'jetzt':''}"></i>`).join('');
+  $('stand').setAttribute('aria-label',`${punkte()} von ${s.antwort.length} richtig`);
+  $('zaehler').textContent=s.i<R.length?`Rechnung ${s.i+1} von ${R.length}, bisher ${punkte()} richtig. Heute ist der ${heute}.`:'';
+}
+function rechnung(){
+  const q=R[s.i],r=q.r,fertig=s.wahl!==null;
+  $('aktion').className='';
+  $('blatt').className='blatt';
+  $('blatt').innerHTML=`<div class="kopf"><div><b>${esc(r.von)}</b>Musterweg 1, 12345 Musterstadt</div><div>An<b>${esc(r.an)}</b></div></div><h2>Rechnung ${esc(r.nr)}</h2>`
+    +zeile('datum','Rechnungsdatum',tag(r.datum))+zeile('leistung','Leistungsdatum',tag(r.leistung))+zeile('ustid','USt-IdNr.',esc(r.ustid))
+    +'<div class="summen">'+r.pos.map((p,i)=>zeile('pos'+(i+1),`${esc(p.name)}<small>${esc(p.menge)} ${p.einheit} × ${geld(p.preis)}</small>`,geld(p.summe))).join('')+'</div>'
+    +(r.rabatt?zeile('rabatt','Rabatt','−'+geld(r.rabatt)):'')+zeile('netto','Nettosumme',geld(r.netto))+zeile('steuer',`Umsatzsteuer ${esc(r.satz)} %`,geld(r.steuer))+zeile('brutto','Bruttosumme',geld(r.brutto))
+    +(r.bezahlt?zeile('bezahlt','Schon bezahlt','−'+geld(r.bezahlt)):'')+zeile('zahl','Zu zahlen',geld(r.zahl),'gross')
+    +'<div class="summen">'+zeile('faellig','Zahlbar bis',tag(r.faellig))+zeile('iban','IBAN',esc(r.iban.replace(/(.{4})/g,'$1 ')))+(r.hinweis?zeile('hinweis',esc(r.hinweis),''):'')+'</div>'
+    +(fertig?`<div class="stempel ${q.ziel.length?'rot':'gruen'}">${q.ziel.length?'Falsch':'Stimmt'}</div>`:'');
+  if(!fertig){$('aktion').innerHTML='<button class="taste" id="ok">Stimmt alles</button>';return}
+  const gut=richtig(q,s.wahl);
+  $('aktion').innerHTML=`<p class="urteil">${gut?'Richtig erkannt!':q.ziel.length?(s.wahl==='ok'?'Leider übersehen.':'Fehler ja, aber woanders.'):'Die war in Ordnung.'}</p><p>${esc(q.text)}</p><p class="klein">${q.ziel.length?(q.prueferRichtig?'Der offizielle Prüfer lehnt sie ab.':'Der offizielle Prüfer nimmt sie an.'):''}</p><button class="taste" id="weiter">${s.i<R.length-1?'Nächste Rechnung':'Zum Ergebnis'}</button>`;
+}
+function ende(){
+  const p=punkte(),v=R.filter(r=>r.prueferRichtig).length,sek=Math.round(s.ms/1000),zeit=`${Math.floor(sek/60)}:${String(sek%60).padStart(2,'0')} Minuten`;
+  const balken=(n,w,c='')=>`<span>${n}</span><span>${w} von ${R.length}</span><div class="${c}"><i style="width:${w/R.length*100}%"></i></div>`;
+  $('intro').textContent=p===KI.punkte?'Gleichstand mit der KI. Mehr geht nicht.':p>v?'Die KI war besser, aber den offiziellen Prüfer hast du geschlagen.':p===v?'So gut wie der offizielle Prüfer. Die KI fand mehr.':'Diesmal waren Prüfer und KI besser.';
+  $('aktion').className='fertig';
+  $('aktion').innerHTML='<button class="taste" id="teilen">Ergebnis kopieren</button><button class="taste zwei" id="neu">Noch mal spielen</button>';
+  $('blatt').className='blatt ende';
+  const falsch=R.filter((r,i)=>!richtig(r,s.antwort[i]));
+  $('blatt').innerHTML=`<h2 style="margin-top:0">Dein Ergebnis: ${p} von ${R.length}</h2><p>Du hast ${zeit} gebraucht.</p><div class="reihe">${balken('Du',p,'du')}${balken('Offizieller Prüfer',v)}${balken('KI',KI.punkte)}</div>
+  ${falsch.length?`<h2>Das ist dir entgangen</h2><ul>${falsch.map(r=>`<li>${esc(r.text)}</li>`).join('')}</ul>`:''}
+  <h2>Warum lässt der Prüfer Fehler durch?</h2><p>Er kontrolliert Format und Rechenregeln. Ob ein Datum sinnvoll ist oder der Hinweistext passt, ist nicht seine Aufgabe. Beim fehlenden Leistungsdatum und bei Menge mal Preis gibt er einen Hinweis, nimmt die Rechnung aber an. „Gültig“ heißt also nicht „richtig“.</p>
+  <h2>So wurde getestet</h2><p class="klein">Prüfer: KoSIT-Validator 1.6.3 mit XRechnung 3.0.2. KI: ${KI.name} lasen am 27.12.2026 die XML-Dateien ohne Hilfsmittel, je ein Durchlauf. Das kleinere Modell Claude Haiku brachte die Dateinummern durcheinander und fehlt deshalb hier. Das ist ein Spiel, keine Studie. Alle Daten sind erfunden.</p>
+  <p class="klein">51 kaputte Rechnungen zum Herunterladen gibt es <a href="https://github.com/DanielKa76/kaputte-e-rechnung">auf GitHub</a>. Eigene E-Rechnungen kannst du bei <a href="https://taxtello.de/e-rechnung-pruefen">taxtello prüfen</a>, ohne sie hochzuladen.</p>`;
+}
+function zeig(){stand();s.i<R.length?rechnung():ende()}
+function waehle(k){if(s.wahl!==null)return;s.wahl=k;s.antwort.push(k);zeig();$('weiter').focus({preventScroll:true});}
+$('blatt').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b)waehle(b.dataset.k)});
+$('aktion').addEventListener('click',async e=>{
+  const id=e.target.id;
+  if(id==='ok')waehle('ok');
+  if(id==='weiter'){s.wahl=null;s.i++;if(s.i===R.length)s.ms+=Date.now()-start;zeig();scrollTo(0,0)}
+  if(id==='neu'){s={i:0,antwort:[],wahl:null,ms:0};start=Date.now();$('intro').textContent='Zehn Rechnungen, manche sind falsch. Tippe auf die Zeile, die nicht stimmt. Du hast nur einen Versuch.';zeig();scrollTo(0,0)}
+  if(id==='teilen'){
+    const text=`Ich habe ${punkte()} von ${R.length} Rechnungen richtig beurteilt. Der offizielle Prüfer schafft ${R.filter(r=>r.prueferRichtig).length}, die KI ${KI.punkte}. Und du? ${location.href.split('#')[0]}`;
+    try{await navigator.clipboard.writeText(text);e.target.textContent='Kopiert'}catch{e.target.textContent='Kopieren nicht möglich'}
+  }
+});
+const hot=window.claude?.hot;hot?.snapshot?.(kopie);
+const los=d=>{if(d&&Array.isArray(d.antwort))s=d;start=Date.now();zeig()};
+hot?.ready?hot.ready(los):los(hot?.data);
+}
+</script>
+</body>
+</html>

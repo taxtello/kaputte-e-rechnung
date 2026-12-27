@@ -112,6 +112,10 @@ for fall in json.load(open("faelle.json", encoding="utf-8"))["faelle"]:
 
 <!-- /faelle -->
 
+## Spiel: Schlägst du die KI?
+
+In [`spiel/index.html`](spiel/index.html) steckt ein Suchspiel mit zehn dieser Rechnungen. Einfach herunterladen und im Browser öffnen. Der offizielle Prüfer beurteilt fünf von zehn richtig, die KI alle zehn. [So wurde getestet](KI-TEST.md).
+
 ## Selbst nachprüfen
 
 ```bash

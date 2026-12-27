@@ -83,7 +83,7 @@ def main(jar):
     def kombiniere(name, xml, profil):
         (tmp / f"{name}.xml").write_text(xml, encoding="utf-8")
         subprocess.run(["java", "-jar", jar, "--disable-file-logging", "--action", "combine", "--source", tmp / "basis.pdf", "--source-xml", tmp / f"{name}.xml", "--out", tmp / f"{name}.pdf",
-                        "--format", "zf", "--version", "2", "--profile", profil, "--no-additional-attachments"], check=True, capture_output=True, cwd=tmp)
+                        "--format", "fx", "--version", "1", "--profile", profil, "--no-additional-attachments"], check=True, capture_output=True, cwd=tmp)
         return (tmp / f"{name}.pdf").read_bytes()
 
     with ThreadPoolExecutor(3) as pool:

@@ -14,6 +14,7 @@ jobs:
         run: |
           python3 scripts/erzeugen.py
           python3 scripts/dokumentieren.py
+          python3 scripts/spiel.py
           git diff --exit-code
       - name: Mit KoSIT-Validator und Mustang prüfen
         run: python3 scripts/pruefen.py
