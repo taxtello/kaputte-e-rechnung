@@ -113,7 +113,7 @@ function ende(){
   ${falsch.length?`<h2>Das ist dir entgangen</h2><ul>${falsch.map(r=>`<li>${esc(r.text)}</li>`).join('')}</ul>`:''}
   <h2>Warum lässt der Prüfer Fehler durch?</h2><p>Er kontrolliert Format und Rechenregeln. Ob ein Datum sinnvoll ist oder der Hinweistext passt, ist nicht seine Aufgabe. Beim fehlenden Leistungsdatum und bei Menge mal Preis gibt er einen Hinweis, nimmt die Rechnung aber an. „Gültig“ heißt also nicht „richtig“.</p>
   <h2>So wurde getestet</h2><p class="klein">Prüfer: KoSIT-Validator 1.6.3 mit XRechnung 3.0.2. KI: ${KI.name} lasen am 27.12.2026 die XML-Dateien ohne Hilfsmittel, je ein Durchlauf. Das kleinere Modell Claude Haiku brachte die Dateinummern durcheinander und fehlt deshalb hier. Das ist ein Spiel, keine Studie. Alle Daten sind erfunden.</p>
-  <p class="klein">51 kaputte Rechnungen zum Herunterladen gibt es <a href="https://github.com/DanielKa76/kaputte-e-rechnung">auf GitHub</a>. Eigene E-Rechnungen kannst du bei <a href="https://taxtello.de/e-rechnung-pruefen">taxtello prüfen</a>, ohne sie hochzuladen.</p>`;
+  <p class="klein">51 kaputte Rechnungen zum Herunterladen gibt es <a href="https://github.com/taxtello/kaputte-e-rechnung">auf GitHub</a>. Eigene E-Rechnungen kannst du bei <a href="https://taxtello.de/e-rechnung-pruefen">taxtello prüfen</a>, ohne sie hochzuladen.</p>`;
 }
 function zeig(){stand();s.i<R.length?rechnung():ende()}
 function waehle(k){if(s.wahl!==null)return;s.wahl=k;s.antwort.push(k);zeig();$('weiter').focus({preventScroll:true});}

@@ -11,7 +11,7 @@ Das Überraschende: **<!--ja-->12<!--/ja--> dieser kaputten Rechnungen bestehen 
 ## Loslegen
 
 ```bash
-git clone https://github.com/DanielKa76/kaputte-e-rechnung
+git clone https://github.com/taxtello/kaputte-e-rechnung
 ```
 
 Zu jedem Fall gibt es einen Ordner mit `kaputt.xml` (oder `.pdf`), `korrigiert.xml` und einer Erklärung. Für automatische Tests stehen alle Fälle mit erwartetem Ergebnis in [`faelle.json`](faelle.json):
